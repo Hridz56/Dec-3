@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Letter for December 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+/* Layout: one centered column. Sealed envelope + countdown before the date, the letter on paper after it. */
+:root {
+  --bg: #E8E6F1;
+  --fg: #1B1A33;
+  --muted: #5E5B7A;
+  --accent: #B3402F;
+  --paper: #FBFAFD;
+  --line: #CFCBE0;
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12132A; --fg: #ECE9F8; --muted: #A09DBF; --accent: #E5765F;
+    --paper: #1C1E3B; --line: #34376A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12132A; --fg: #ECE9F8; --muted: #A09DBF; --accent: #E5765F;
+  --paper: #1C1E3B; --line: #34376A; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
+  padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 560px; margin: 0 auto; }
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  line-height: 1.12;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.sub { color: var(--muted); margin: 0 0 32px; max-width: 34ch; }
+
+/* sealed view */
+.envelope { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 0 32px; }
+.env-body { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.env-flap { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.env-fold { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.seal { fill: var(--accent); }
+.seal-ring { fill: none; stroke: var(--paper); stroke-width: 1.5; opacity: 0.55; }
+
+.clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; max-width: 420px; }
+.unit { border-top: 2px solid var(--fg); padding-top: 8px; }
+.num {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1.8rem, 9vw, 2.6rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.date-line { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+/* letter view */
+.paper {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 32px 24px 36px;
+  box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(20, 20, 60, 0.35);
+}
+.paper h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+.paper p { margin: 0 0 1.1em; max-width: 62ch; }
+.signoff { margin-top: 1.6em; }
+.signature { font-family: var(--font-display); font-size: 1.4rem; margin: 0.2em 0 0; }
+.postmark { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper { animation: rise 600ms ease-out both; }
+  @keyframes rise { from { opacity: 0.001; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+</head>
+<body>
+<main>
+  <section id="sealed" aria-live="polite">
+    <p class="eyebrow">Sealed until December 3</p>
+    <h1>Not yet. This one is for your birthday.</h1>
+    <p class="sub">A letter is waiting here. It opens by itself when the day arrives.</p>
+
+    <svg class="envelope" viewBox="0 0 360 240" role="img" aria-label="A sealed envelope">
+      <rect class="env-body" x="8" y="24" width="344" height="208" rx="6"/>
+      <path class="env-fold" d="M8 232 L150 128 M352 232 L210 128"/>
+      <path class="env-flap" d="M8 24 L180 150 L352 24 Z"/>
+      <circle class="seal" cx="180" cy="150" r="26"/>
+      <circle class="seal-ring" cx="180" cy="150" r="18"/>
+    </svg>
+
+    <div class="clock" role="timer" aria-label="Time until the letter opens">
+      <div class="unit"><span class="num" id="d">--</span><span class="lbl">days</span></div>
+      <div class="unit"><span class="num" id="h">--</span><span class="lbl">hours</span></div>
+      <div class="unit"><span class="num" id="m">--</span><span class="lbl">minutes</span></div>
+      <div class="unit"><span class="num" id="s">--</span><span class="lbl">seconds</span></div>
+    </div>
+    <p class="date-line">Opens at midnight, Thursday, December 3, 2026</p>
+  </section>
+
+  <section id="letter" hidden>
+    <article class="paper">
+      <p class="postmark">December 3, 2026</p>
+      <div id="letter-body"></div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Opens at 00:00 on December 3, 2026 in the viewer's own time zone.
+  var UNLOCK = new Date(2026, 11, 3, 0, 0, 0);
+
+  // Edit-in-place content. Placeholder until the real letter is written.
+  var LETTER = [
+    { t: "h1", v: "Happy birthday, [Sister's name]" },
+    { t: "p", v: "This is a placeholder. The real letter will replace these lines before December 3." },
+    { t: "p", v: "For now, know that this page was built so the letter reaches you on the right day, even though I am far away." },
+    { t: "p", v: "I hope today is a good one." },
+    { t: "signoff", v: "With love," },
+    { t: "sig", v: "[Your name]" }
+  ];
+
+  var sealed = document.getElementById("sealed");
+  var letter = document.getElementById("letter");
+  var body = document.getElementById("letter-body");
+  var timer = null;
+  var rendered = false;
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function renderLetter() {
+    if (rendered) return;
+    rendered = true;
+    LETTER.forEach(function (b) {
+      var el;
+      if (b.t === "h1") { el = document.createElement("h1"); }
+      else if (b.t === "sig") { el = document.createElement("p"); el.className = "signature"; }
+      else if (b.t === "signoff") { el = document.createElement("p"); el.className = "signoff"; }
+      else { el = document.createElement("p"); }
+      el.textContent = b.v;
+      body.appendChild(el);
+    });
+  }
+
+  function showLetter() {
+    renderLetter();
+    sealed.hidden = true;
+    letter.hidden = false;
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function tick() {
+    var ms = UNLOCK.getTime() - Date.now();
+    if (ms <= 0) { showLetter(); return; }
+    var total = Math.floor(ms / 1000);
+    document.getElementById("d").textContent = String(Math.floor(total / 86400));
+    document.getElementById("h").textContent = pad(Math.floor((total % 86400) / 3600));
+    document.getElementById("m").textContent = pad(Math.floor((total % 3600) / 60));
+    document.getElementById("s").textContent = pad(total % 60);
+  }
+
+  // Sender-only check: add #preview to the link to read the letter before the date.
+  if (location.hash === "#preview") { showLetter(); return; }
+
+  tick();
+  timer = setInterval(tick, 1000);
+})();
+</script>
+
+</body>
+</html>
