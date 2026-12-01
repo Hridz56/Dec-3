@@ -147,6 +147,20 @@ h1 {
 .extras figcaption { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--muted); margin-top: 8px; }
 .extras a { display: inline-block; font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent); }
 
+.wheel-card { margin-top: 28px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 28px 20px 24px; }
+.wheel-card h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.wheel-sub { color: var(--muted); margin: 0 0 20px; }
+.wheel-box { position: relative; width: min(100%, 300px); margin: 0 auto 20px; aspect-ratio: 1; }
+.wheel-box canvas { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 10px 28px -14px rgba(20, 20, 60, 0.55); }
+.pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 2;
+  border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid var(--fg); }
+.wheel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+.sound-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.sound-btn[disabled]:hover { background: transparent; color: var(--fg); }
+.chances { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.result { min-height: 3.4em; margin: 16px 0 0; text-align: center; font-size: 1.05rem; text-wrap: balance; }
+.fine { font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.5; color: var(--muted); margin: 12px 0 0; text-align: center; }
+
 .sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 28px; }
 .sound-btn {
   font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.02em;
@@ -214,6 +228,21 @@ h1 {
       <div id="letter-body"></div>
       <div class="extras" id="extras"></div>
     </article>
+    <section class="wheel-card" aria-labelledby="wheelTitle">
+      <p class="eyebrow">A little birthday present</p>
+      <h2 id="wheelTitle">Birthday Lucky Spin</h2>
+      <p class="wheel-sub">You get 3 chances. All prizes are on the wheel. Good luck.</p>
+      <div class="wheel-box">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="300" height="300" role="img" aria-label="Prize wheel with nine slices"></canvas>
+      </div>
+      <div class="wheel-controls">
+        <button class="sound-btn" id="spinBtn" type="button">Spin the wheel</button>
+        <span class="chances" id="chances">3 chances left</span>
+      </div>
+      <p class="result" id="result" aria-live="polite"></p>
+      <p class="fine" id="fine">Prizes are not redeemable for cash, or anything else. Management (your sibling) reserves the right to be unfair. Management's decision is final.</p>
+    </section>
     <div class="sound-row">
       <button class="sound-btn" id="soundBtn" type="button">Tap for audible birthday wish</button>
       <span class="distrust">i dont trust this</span>
@@ -438,6 +467,143 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
     } catch (e) {}
   });
   window.__makeFart = makeFart;
+
+  /* ---------- lucky spin ---------- */
+  var SEGS = ["Try again next year", "Rs 5005", "Rs 55", "Rs 1005", "Rs 505", "Rs 5005", "Rs 55", "Rs 1005", "Rs 505"];
+  var SEG_COLORS = ["#B3402F", "#F2B84B", "#5BA7A0", "#F28DB2", "#8CCB6A", "#7D78D6", "#F2B84B", "#5BA7A0", "#F28DB2"];
+  var SEG_DEG = 360 / SEGS.length;
+  var wheel = document.getElementById("wheel");
+  var wctx = wheel.getContext("2d");
+  var spinBtn = document.getElementById("spinBtn");
+  var resultEl = document.getElementById("result");
+  var chancesEl = document.getElementById("chances");
+  var wheelR = 0;        // current rotation in degrees (clockwise)
+  var spinsLeft = 3;
+  var spinning = false;
+  var MESSAGES = [
+    "Try again next year. Rs 5005 was RIGHT there. You saw it. We all saw it.",
+    "Try again next year. The wheel is not broken. The wheel is working exactly as designed.",
+    "Try again next year. That is three. The wheel has a mind of its own, and the mind is mine."
+  ];
+  var FINAL = "No chances left. Your winnings will be paid in blessings, hugs and one very loud fart, collectable next birthday.";
+
+  function drawWheel() {
+    var dpr = window.devicePixelRatio || 1, size = 300;
+    wheel.width = size * dpr; wheel.height = size * dpr;
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var c = size / 2, r = c - 4;
+    wctx.clearRect(0, 0, size, size);
+    wctx.save();
+    wctx.translate(c, c);
+    wctx.rotate(wheelR * Math.PI / 180);
+    for (var i = 0; i < SEGS.length; i++) {
+      var a0 = -Math.PI / 2 + i * SEG_DEG * Math.PI / 180;
+      var a1 = a0 + SEG_DEG * Math.PI / 180;
+      wctx.beginPath(); wctx.moveTo(0, 0); wctx.arc(0, 0, r, a0, a1); wctx.closePath();
+      wctx.fillStyle = SEG_COLORS[i]; wctx.fill();
+      wctx.lineWidth = 2; wctx.strokeStyle = "#FFFFFF"; wctx.stroke();
+      wctx.save();
+      wctx.rotate((a0 + a1) / 2);
+      wctx.textAlign = "right"; wctx.textBaseline = "middle";
+      wctx.fillStyle = i === 0 ? "#FFFFFF" : "#1B1A33";
+      wctx.font = "700 17px 'DM Mono', ui-monospace, Menlo, monospace";
+      if (i === 0) {
+        wctx.font = "700 14px 'DM Mono', ui-monospace, Menlo, monospace";
+        wctx.fillText("Try again", r - 14, -8);
+        wctx.fillText("next year", r - 14, 9);
+      } else {
+        wctx.fillText(SEGS[i], r - 14, 0);
+      }
+      wctx.restore();
+    }
+    wctx.restore();
+    wctx.beginPath(); wctx.arc(c, c, 16, 0, 6.2832); wctx.fillStyle = "#FFFFFF"; wctx.fill();
+    wctx.beginPath(); wctx.arc(c, c, r, 0, 6.2832); wctx.lineWidth = 4; wctx.strokeStyle = "#FFFFFF"; wctx.stroke();
+  }
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+  function animateTo(from, to, ms, ease, done) {
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / ms);
+      wheelR = from + (to - from) * ease(k);
+      drawWheel();
+      if (k < 1) requestAnimationFrame(step); else done();
+    }
+    requestAnimationFrame(step);
+  }
+  // Rotation that puts wheel angle theta under the pointer, at least minTurn degrees ahead.
+  function rotationFor(theta, minTurn) {
+    var want = ((-theta) % 360 + 360) % 360;
+    var base = wheelR + minTurn;
+    var diff = (((want - base) % 360) + 360) % 360;
+    return base + diff;
+  }
+
+  function sadTrombone() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var ac = audioCtx, t = ac.currentTime + 0.05;
+      [[233, 0.32], [220, 0.32], [208, 0.32], [196, 1.0]].forEach(function (n, idx) {
+        var o = ac.createOscillator(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(n[0], t);
+        var lfo = ac.createOscillator(), ld = ac.createGain();
+        lfo.frequency.value = 6; ld.gain.value = idx === 3 ? 6 : 0;
+        lfo.connect(ld); ld.connect(o.frequency);
+        var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+        var g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.35, t + 0.03);
+        g.gain.setValueAtTime(0.35, t + n[1] - 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[1]);
+        o.connect(lp); lp.connect(g); g.connect(ac.destination);
+        o.start(t); lfo.start(t); o.stop(t + n[1] + 0.05); lfo.stop(t + n[1] + 0.05);
+        t += n[1] + 0.03;
+      });
+    } catch (e) {}
+  }
+
+  function finishSpin(idx) {
+    spinning = false;
+    resultEl.textContent = MESSAGES[idx];
+    sadTrombone();
+    spinsLeft--;
+    if (spinsLeft > 0) {
+      spinBtn.disabled = false;
+      spinBtn.textContent = "Spin again";
+      chancesEl.textContent = spinsLeft + (spinsLeft === 1 ? " chance left" : " chances left");
+    } else {
+      chancesEl.textContent = "0 chances left";
+      spinBtn.textContent = "No spins left";
+      setTimeout(function () { resultEl.textContent = FINAL; }, 3200);
+    }
+  }
+
+  spinBtn.addEventListener("click", function () {
+    if (spinning || spinsLeft <= 0) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    resultEl.textContent = "";
+    var idx = 3 - spinsLeft;
+    var tease = idx !== 1; // spins 1 and 3 almost hit Rs 5005
+    // Slice 0 is "Try again next year" and always wins. Slice 1 (Rs 5005) sits just after it.
+    var theta = tease ? SEG_DEG + 3 : SEG_DEG / 2 + (Math.random() - 0.5) * 16;
+    var from = wheelR;
+    var to = rotationFor(theta, 1800 + Math.floor(Math.random() * 3) * 360);
+    if (reduce) { wheelR = tease ? to + 8 : to; drawWheel(); finishSpin(idx); return; }
+    animateTo(from, to, 4600, easeOut, function () {
+      if (!tease) { finishSpin(idx); return; }
+      setTimeout(function () {
+        animateTo(wheelR, wheelR + 12, 900, function (k) { return k * k * (3 - 2 * k); }, function () { finishSpin(idx); });
+      }, 900);
+    });
+  });
+  drawWheel();
+  window.__wheelState = function () { return { r: wheelR, left: spinsLeft }; };
 
   /* ---------- states ---------- */
   function becomeReady() {
