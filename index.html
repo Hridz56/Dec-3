@@ -173,6 +173,20 @@ h1 {
 .result { min-height: 3.4em; margin: 16px 0 0; text-align: center; font-size: 1.05rem; text-wrap: balance; }
 .fine { font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.5; color: var(--muted); margin: 12px 0 0; text-align: center; }
 
+.progress { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); height: 4px; width: 0; z-index: 60; pointer-events: none;
+  background: linear-gradient(90deg, #E5765F, #F2B84B, #5BA7A0, #7D78D6, #F28DB2); border-radius: 0 3px 3px 0; }
+.rv { will-change: opacity, transform, filter; }
+#letter { padding-bottom: 24vh; }
+.result.show { animation: fadeUp 600ms ease-out both; }
+@keyframes fadeUp { from { opacity: 0.001; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .paper h1 .w { animation: wordIn 800ms ease-out both; animation-delay: calc(var(--i) * 160ms + 350ms); }
+  @keyframes wordIn { from { opacity: 0.001; filter: blur(8px); } to { opacity: 1; filter: none; } }
+  #readyText .eyebrow, #readyText .sub { animation: softIn 900ms ease-out both; }
+  #readyText .sub { animation-delay: 400ms; }
+  @keyframes softIn { from { opacity: 0.001; filter: blur(6px); } to { opacity: 1; filter: none; } }
+}
+
 .bunting { position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 1; pointer-events: none;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60'><path d='M0 4 Q80 22 160 4' stroke='%238A86A8' stroke-width='1.5' fill='none'/><polygon points='21,9.76 43,9.76 32,39.76' fill='%23E5765F'/><polygon points='53,12.64 75,12.64 64,42.64' fill='%23F2B84B'/><polygon points='85,12.64 107,12.64 96,42.64' fill='%235BA7A0'/><polygon points='117,9.76 139,9.76 128,39.76' fill='%237D78D6'/></svg>"); background-repeat: repeat-x; background-size: 160px 60px; }
 .balloons { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
@@ -218,6 +232,7 @@ h1 {
 </head>
 <body>
 <div class="bunting" aria-hidden="true"></div>
+<div class="progress" id="progress" hidden aria-hidden="true"></div>
 <div class="balloons" aria-hidden="true"><i style="--x:5%;--c:#E5765F;--d:26s;--s:-3s"></i><i style="--x:20%;--c:#F2B84B;--d:32s;--s:-14s"></i><i style="--x:36%;--c:#7D78D6;--d:28s;--s:-8s"></i><i style="--x:55%;--c:#5BA7A0;--d:34s;--s:-20s"></i><i style="--x:72%;--c:#F28DB2;--d:27s;--s:-11s"></i><i style="--x:88%;--c:#8CCB6A;--d:30s;--s:-1s"></i></div>
 <main id="app">
   <section id="stage">
@@ -412,7 +427,14 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   function renderLetter() {
     var body = document.getElementById("letter-body");
     body.textContent = "";
-    body.appendChild(el("h1", null, TITLE));
+    var h = el("h1");
+    TITLE.split(" ").forEach(function (word, wi) {
+      if (wi) h.appendChild(document.createTextNode(" "));
+      var sp = el("span", "w", word);
+      sp.style.setProperty("--i", String(wi));
+      h.appendChild(sp);
+    });
+    body.appendChild(h);
     LETTER_TEXT.split(/\n\s*\n/).forEach(function (para) {
       var t = para.trim();
       if (t) body.appendChild(el("p", null, t));
@@ -444,6 +466,7 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
     stage.hidden = true;
     letter.hidden = false;
     window.scrollTo(0, 0);
+    startReveal();
   }
 
   /* ---------- sound ---------- */
@@ -516,6 +539,7 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   var wheelR = 0;        // current rotation in degrees (clockwise)
   var spinsLeft = 3;
   var spinning = false;
+  var introDone = false;
   var MESSAGES = [
     "Try again next year. Rs 5005 was RIGHT there. You saw it. We all saw it.",
     "Try again next year. The wheel is not broken. The wheel is working exactly as designed.",
@@ -605,6 +629,7 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   function finishSpin(idx) {
     spinning = false;
     resultEl.textContent = MESSAGES[idx];
+    resultEl.classList.remove("show"); void resultEl.offsetWidth; resultEl.classList.add("show");
     sadTrombone();
     spinsLeft--;
     if (spinsLeft > 0) {
@@ -618,7 +643,7 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   }
 
   spinBtn.addEventListener("click", function () {
-    if (spinning || spinsLeft <= 0) return;
+    if (spinning || spinsLeft <= 0 || !introDone) return;
     spinning = true;
     spinBtn.disabled = true;
     resultEl.textContent = "";
@@ -637,7 +662,77 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
     });
   });
   drawWheel();
+  introDone = true;
+  function wheelIntro() {
+    if (reduce || spinning || spinsLeft < 3) return;
+    introDone = false;
+    animateTo(-70, 0, 1100, easeOut, function () { wheelR = 0; drawWheel(); introDone = true; });
+  }
   window.__wheelState = function () { return { r: wheelR, left: spinsLeft }; };
+
+  /* ---------- scroll reveal ---------- */
+  var rv = [];
+  var rvBound = false, rvQueued = false, endFired = false, wheelSeen = false;
+  var progressEl = document.getElementById("progress");
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function smooth(x) { return x * x * (3 - 2 * x); }
+
+  function updateReveal() {
+    rvQueued = false;
+    var vh = window.innerHeight;
+    for (var i = 0; i < rv.length; i++) {
+      var n = rv[i], r = n.getBoundingClientRect();
+      var e = smooth(clamp01((vh * 0.96 - r.top) / (vh * 0.26)));
+      var x = smooth(clamp01((r.bottom - vh * 0.04) / (vh * 0.20)));
+      var o = e * (0.1 + 0.9 * x);
+      var blur = (1 - e) * 9 + (1 - x) * 5;
+      var ty = (1 - e) * 30 - (1 - x) * 14;
+      var sc = 1 - (1 - e) * 0.035 - (1 - x) * 0.02;
+      n.style.opacity = o.toFixed(3);
+      n.style.transform = (Math.abs(ty) > 0.2 || sc < 0.999) ? "translateY(" + ty.toFixed(1) + "px) scale(" + sc.toFixed(3) + ")" : "none";
+      n.style.filter = blur > 0.3 ? "blur(" + blur.toFixed(1) + "px)" : "none";
+    }
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - vh);
+    progressEl.style.width = (clamp01(window.scrollY / max) * 100).toFixed(1) + "%";
+
+    var card = document.querySelector(".wheel-card");
+    if (!wheelSeen && card && card.getBoundingClientRect().top < vh * 0.7) { wheelSeen = true; wheelIntro(); }
+    var ps = document.querySelectorAll("#letter-body > p");
+    var last = ps[ps.length - 1];
+    if (!endFired && last) {
+      var lr = last.getBoundingClientRect();
+      if (lr.top > 0 && lr.bottom < vh * 0.9) {
+        endFired = true;
+        if (!reduce) {
+          var w = window.innerWidth, h = window.innerHeight;
+          burst(0, h, -60, 40, 45, 17); burst(w, h, -120, 40, 45, 17);
+          setTimeout(function () { burst(w / 2, h * 0.9, -90, 70, 40, 15); }, 350);
+        }
+      }
+    }
+  }
+  function queueReveal() { if (!rvQueued) { rvQueued = true; requestAnimationFrame(updateReveal); } }
+
+  function startReveal() {
+    progressEl.hidden = false;
+    if (reduce) return;
+    rv = Array.prototype.slice.call(document.querySelectorAll("#letter .postmark, #letter-body > *, #extras > *, .wheel-card, .sound-row"));
+    rv.forEach(function (n) { n.classList.add("rv"); });
+    if (!rvBound) {
+      rvBound = true;
+      window.addEventListener("scroll", queueReveal, { passive: true });
+      window.addEventListener("resize", queueReveal);
+      document.addEventListener("click", function (ev) {
+        if (state !== "letter") return;
+        if (ev.target.closest && ev.target.closest("button, a")) return;
+        burst(ev.clientX, ev.clientY, -90, 150, 12, 6.5);
+      });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueReveal);
+    }
+    updateReveal();
+    requestAnimationFrame(updateReveal);
+  }
 
   /* ---------- states ---------- */
   function becomeReady() {
