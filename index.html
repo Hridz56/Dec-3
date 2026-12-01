@@ -7,7 +7,7 @@
 <title>Letter for December 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=DM+Mono:wght@400;500&family=Fredoka:wght@600;700&display=swap">
 <style>
 /* Layout: one centered column. Countdown + sealed envelope, then a birthday screen, then the letter on paper. */
 :root {
@@ -23,6 +23,7 @@
   --env-flap: #E2DEF2;
   --font-display: "Young Serif", Georgia, "Times New Roman", serif;
   --font-body: "Literata", Georgia, "Times New Roman", serif;
+  --font-fun: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -175,17 +176,58 @@ h1 {
 
 .progress { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); height: 4px; width: 0; z-index: 60; pointer-events: none;
   background: linear-gradient(90deg, #E5765F, #F2B84B, #5BA7A0, #7D78D6, #F28DB2); border-radius: 0 3px 3px 0; }
-.rv { will-change: opacity, transform, filter; }
 #letter { padding-bottom: 24vh; }
 .result.show { animation: fadeUp 600ms ease-out both; }
 @keyframes fadeUp { from { opacity: 0.001; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .paper h1 .w { animation: wordIn 800ms ease-out both; animation-delay: calc(var(--i) * 160ms + 350ms); }
-  @keyframes wordIn { from { opacity: 0.001; filter: blur(8px); } to { opacity: 1; filter: none; } }
   #readyText .eyebrow, #readyText .sub { animation: softIn 900ms ease-out both; }
   #readyText .sub { animation-delay: 400ms; }
   @keyframes softIn { from { opacity: 0.001; filter: blur(6px); } to { opacity: 1; filter: none; } }
 }
+
+html.locked, html.locked body { overflow: hidden; height: 100%; }
+.ln { display: block; white-space: nowrap; will-change: transform, opacity; }
+.paper h1, .paper .postmark, .wheel-card, .sound-row, .extras > * { will-change: transform, opacity; }
+
+/* birthday splash */
+#splash {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 36%, #43308A 0%, #211C55 46%, #0D0F26 100%);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: opacity 700ms ease, transform 700ms ease, filter 700ms ease;
+}
+#splash.out { opacity: 0; transform: scale(1.08); filter: blur(10px); pointer-events: none; }
+.sp-glow { position: absolute; inset: -30%; animation: spGlow 20s linear infinite;
+  background: conic-gradient(from 0deg at 50% 45%, rgba(242,184,75,0) 0deg, rgba(242,184,75,0.26) 50deg, rgba(242,141,178,0) 100deg, rgba(125,120,214,0.30) 160deg, rgba(91,167,160,0) 220deg, rgba(229,118,95,0.26) 280deg, rgba(242,184,75,0) 360deg); }
+@keyframes spGlow { to { transform: rotate(360deg); } }
+.sp-b i { opacity: 0.85; width: 58px; height: 74px; }
+.sp-stars { position: absolute; inset: 0; pointer-events: none; }
+.sp-star { position: absolute; left: var(--x); top: var(--y); font-size: var(--s); color: var(--c); opacity: 0; animation: twinkle 2.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(60deg); } }
+.sp-inner { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.06em; }
+.sp-line { display: flex; justify-content: center; font-family: var(--font-fun); font-weight: 700; line-height: 1; }
+#spL1 { font-size: min(25vw, 8rem); }
+#spL2 { font-size: min(17vw, 5.6rem); }
+.L { display: inline-block; animation: letterPop 950ms cubic-bezier(0.2, 1.3, 0.35, 1) both; animation-delay: calc(var(--i) * 90ms + 250ms); }
+@keyframes letterPop {
+  0% { opacity: 0.001; transform: translateY(140px) scale(0.2) rotate(-32deg); }
+  55% { opacity: 1; transform: translateY(-26px) scale(1.25) rotate(8deg); }
+  78% { transform: translateY(4px) scale(0.94) rotate(-3deg); }
+  100% { opacity: 1; transform: none; }
+}
+.Li { display: inline-block; color: var(--c); text-shadow: 0 0.055em 0 rgba(0, 0, 0, 0.35), 0 0 0.6em rgba(255, 255, 255, 0.12); animation: bob 2.2s ease-in-out infinite; animation-delay: var(--b); }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-0.07em) rotate(-3deg); } }
+.sp-name { margin-top: 22px; font-family: var(--font-fun); font-weight: 600; font-size: clamp(1.5rem, 7.5vw, 2.2rem);
+  background: linear-gradient(90deg, #fff 0%, #F2B84B 25%, #fff 50%, #F28DB2 75%, #fff 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: shimmer 3s linear infinite, nameIn 900ms ease-out 1.6s both; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@keyframes nameIn { from { opacity: 0.001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.sp-hint { position: absolute; left: 0; right: 0; bottom: calc(36px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; z-index: 2;
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78);
+  opacity: 0; transition: opacity 700ms ease; }
+#splash.hint .sp-hint { opacity: 1; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 .bunting { position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 1; pointer-events: none;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60'><path d='M0 4 Q80 22 160 4' stroke='%238A86A8' stroke-width='1.5' fill='none'/><polygon points='21,9.76 43,9.76 32,39.76' fill='%23E5765F'/><polygon points='53,12.64 75,12.64 64,42.64' fill='%23F2B84B'/><polygon points='85,12.64 107,12.64 96,42.64' fill='%235BA7A0'/><polygon points='117,9.76 139,9.76 128,39.76' fill='%237D78D6'/></svg>"); background-repeat: repeat-x; background-size: 160px 60px; }
@@ -296,6 +338,17 @@ h1 {
     </div>
   </section>
 </main>
+<div id="splash" hidden role="dialog" aria-label="Happy birthday">
+  <div class="sp-glow" aria-hidden="true"></div>
+  <div class="balloons sp-b" id="spBalloons" aria-hidden="true"></div>
+  <div class="sp-stars" id="spStars" aria-hidden="true"></div>
+  <div class="sp-inner">
+    <div class="sp-line" id="spL1" aria-hidden="true"></div>
+    <div class="sp-line" id="spL2" aria-hidden="true"></div>
+    <div class="sp-name" id="spName"></div>
+  </div>
+  <p class="sp-hint">tap to read your letter</p>
+</div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -427,14 +480,7 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   function renderLetter() {
     var body = document.getElementById("letter-body");
     body.textContent = "";
-    var h = el("h1");
-    TITLE.split(" ").forEach(function (word, wi) {
-      if (wi) h.appendChild(document.createTextNode(" "));
-      var sp = el("span", "w", word);
-      sp.style.setProperty("--i", String(wi));
-      h.appendChild(sp);
-    });
-    body.appendChild(h);
+    body.appendChild(el("h1", null, TITLE));
     LETTER_TEXT.split(/\n\s*\n/).forEach(function (para) {
       var t = para.trim();
       if (t) body.appendChild(el("p", null, t));
@@ -466,7 +512,9 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
     stage.hidden = true;
     letter.hidden = false;
     window.scrollTo(0, 0);
-    startReveal();
+    progressEl.hidden = false;
+    if (reduce) { splashDone = true; return; }
+    startSplash();
   }
 
   /* ---------- sound ---------- */
@@ -670,41 +718,194 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
   }
   window.__wheelState = function () { return { r: wheelR, left: spinsLeft }; };
 
-  /* ---------- scroll reveal ---------- */
-  var rv = [];
-  var rvBound = false, rvQueued = false, endFired = false, wheelSeen = false;
+  /* ---------- birthday splash ---------- */
   var progressEl = document.getElementById("progress");
+  var splash = document.getElementById("splash");
+  var splashDone = false, canSkip = false, splashTimers = [], rainTimer = null;
+  var SP_COLORS = ["#F2B84B", "#F28DB2", "#5BA7A0", "#E5765F", "#8CCB6A", "#9A95F0"];
+
+  function later(fn, ms) { splashTimers.push(setTimeout(fn, ms)); }
+
+  function buildSplash() {
+    [["spL1", "HAPPY", 0], ["spL2", "BIRTHDAY", 5]].forEach(function (row) {
+      var box = document.getElementById(row[0]);
+      box.textContent = "";
+      row[1].split("").forEach(function (ch, i) {
+        var idx = row[2] + i;
+        var o = el("span", "L"), inn = el("span", "Li", ch);
+        o.style.setProperty("--i", String(idx));
+        inn.style.setProperty("--c", SP_COLORS[idx % SP_COLORS.length]);
+        inn.style.setProperty("--b", (idx * 0.17).toFixed(2) + "s");
+        o.appendChild(inn); box.appendChild(o);
+      });
+    });
+    document.getElementById("spName").textContent = NAME;
+    var stars = document.getElementById("spStars");
+    stars.textContent = "";
+    for (var i = 0; i < 14; i++) {
+      var st = el("span", "sp-star", "✦");
+      st.style.setProperty("--x", (Math.random() * 94 + 2).toFixed(1) + "%");
+      st.style.setProperty("--y", (Math.random() * 92 + 2).toFixed(1) + "%");
+      st.style.setProperty("--s", (14 + Math.random() * 22).toFixed(0) + "px");
+      st.style.setProperty("--c", SP_COLORS[i % SP_COLORS.length]);
+      st.style.setProperty("--d", (Math.random() * 2.4).toFixed(2) + "s");
+      stars.appendChild(st);
+    }
+    document.getElementById("spBalloons").innerHTML = document.querySelector(".balloons").innerHTML;
+  }
+
+  function startSplash() {
+    buildSplash();
+    splash.classList.remove("out", "hint");
+    splash.hidden = false;
+    document.documentElement.classList.add("locked");
+    var w = innerWidth, h = innerHeight, sp = Math.min(25, Math.max(15, w / 24));
+    [0, 550, 1100, 1800].forEach(function (t) {
+      later(function () { burst(0, h, -62, 36, 70, sp); burst(w, h, -118, 36, 70, sp); }, t);
+    });
+    later(function () { burst(w / 2, h * 0.55, -90, 360, 90, 13); }, 2600);
+    rainTimer = setInterval(function () { burst(Math.random() * w, -10, 90, 50, 5, 3.2); }, 170);
+    later(function () { clearInterval(rainTimer); }, 7500);
+    later(function () { canSkip = true; }, 1500);
+    later(function () { splash.classList.add("hint"); }, 3000);
+    later(endSplash, 9500);
+  }
+
+  splash.addEventListener("click", function () { if (canSkip) endSplash(); });
+
+  function endSplash() {
+    if (splashDone) return;
+    splashDone = true;
+    splashTimers.forEach(clearTimeout);
+    clearInterval(rainTimer);
+    var go = function () {
+      document.documentElement.classList.remove("locked");
+      window.scrollTo(0, 0);
+      prepareLetter();
+      splash.classList.add("out");
+      setTimeout(function () { splash.hidden = true; }, 760);
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  }
+
+  /* ---------- letter: line-by-line reveal, driven by a smoothed scroll ---------- */
+  var units = [];
+  var cur = 0, lastNow = 0, loopOn = false, dirty = true;
+  var introOn = false, introStart = 0, introEnd = 0;
+  var endFired = false, wheelSeen = false, lastW = 0, resizeT = null;
   function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
   function smooth(x) { return x * x * (3 - 2 * x); }
 
-  function updateReveal() {
-    rvQueued = false;
-    var vh = window.innerHeight;
-    for (var i = 0; i < rv.length; i++) {
-      var n = rv[i], r = n.getBoundingClientRect();
-      var e = smooth(clamp01((vh * 0.96 - r.top) / (vh * 0.26)));
-      var x = smooth(clamp01((r.bottom - vh * 0.04) / (vh * 0.20)));
-      var o = e * (0.1 + 0.9 * x);
-      var blur = (1 - e) * 9 + (1 - x) * 5;
-      var ty = (1 - e) * 30 - (1 - x) * 14;
-      var sc = 1 - (1 - e) * 0.035 - (1 - x) * 0.02;
-      n.style.opacity = o.toFixed(3);
-      n.style.transform = (Math.abs(ty) > 0.2 || sc < 0.999) ? "translateY(" + ty.toFixed(1) + "px) scale(" + sc.toFixed(3) + ")" : "none";
-      n.style.filter = blur > 0.3 ? "blur(" + blur.toFixed(1) + "px)" : "none";
-    }
-    var doc = document.documentElement;
-    var max = Math.max(1, doc.scrollHeight - vh);
-    progressEl.style.width = (clamp01(window.scrollY / max) * 100).toFixed(1) + "%";
-
-    var card = document.querySelector(".wheel-card");
-    if (!wheelSeen && card && card.getBoundingClientRect().top < vh * 0.7) { wheelSeen = true; wheelIntro(); }
+  // Turn every paragraph into one block per visual line.
+  function splitLines() {
     var ps = document.querySelectorAll("#letter-body > p");
-    var last = ps[ps.length - 1];
-    if (!endFired && last) {
-      var lr = last.getBoundingClientRect();
-      if (lr.top > 0 && lr.bottom < vh * 0.9) {
-        endFired = true;
-        if (!reduce) {
+    Array.prototype.forEach.call(ps, function (p) {
+      var text = p.getAttribute("data-text");
+      if (text === null) { text = p.textContent; p.setAttribute("data-text", text); }
+      p.textContent = "";
+      var words = text.split(/\s+/).filter(Boolean);
+      var spans = words.map(function (wd, i) {
+        var sp = document.createElement("span");
+        sp.textContent = wd; p.appendChild(sp);
+        if (i < words.length - 1) p.appendChild(document.createTextNode(" "));
+        return sp;
+      });
+      var lines = [], lastTop = null;
+      spans.forEach(function (sp, i) {
+        var t = sp.offsetTop;
+        if (lastTop === null || Math.abs(t - lastTop) > 10) { lines.push([]); lastTop = t; }
+        lines[lines.length - 1].push(words[i]);
+      });
+      p.textContent = "";
+      lines.forEach(function (ws) {
+        var d = document.createElement("span");
+        d.className = "ln"; d.textContent = ws.join(" "); p.appendChild(d);
+      });
+    });
+  }
+
+  function collectUnits() {
+    units = Array.prototype.slice.call(document.querySelectorAll(
+      "#letter .postmark, #letter-body > h1, #letter-body .ln, #extras > *, .wheel-card, .sound-row"
+    )).map(function (n) { return { el: n, top: 0, h: 0, delay: 0, o: -1, ty: 0, bl: 0 }; });
+  }
+
+  function measure() {
+    var sy = window.scrollY;
+    units.forEach(function (u) {
+      u.el.style.opacity = "1"; u.el.style.transform = "none"; u.el.style.filter = "none"; u.o = -1;
+    });
+    units.forEach(function (u) {
+      var r = u.el.getBoundingClientRect();
+      u.top = r.top + sy; u.h = r.height;
+    });
+    dirty = true;
+  }
+
+  function prepareLetter() {
+    splitLines(); collectUnits(); measure();
+    lastW = window.innerWidth;
+    cur = window.scrollY;
+    var vh = window.innerHeight, k = 0;
+    units.forEach(function (u) { u.delay = (u.top - cur < vh) ? (k++) * 60 : 0; });
+    introStart = performance.now() + 450;
+    introEnd = introStart + k * 60 + 900;
+    introOn = true;
+    renderUnits(performance.now());
+    startLoop();
+  }
+
+  function renderUnits(now) {
+    var vh = window.innerHeight;
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i], y = u.top - cur;
+      var e = smooth(clamp01((vh * 0.985 - y) / (vh * 0.16)));
+      var x = smooth(clamp01((y + u.h - vh * 0.05) / (vh * 0.16)));
+      var ei = introOn ? smooth(clamp01((now - introStart - u.delay) / 750)) : 1;
+      var o = e * (0.08 + 0.92 * x) * ei;
+      var ty = (1 - e) * 18 - (1 - x) * 8 + (1 - ei) * 14;
+      var bl = (1 - e) * 4 + (1 - x) * 3 + (1 - ei) * 5;
+      if (Math.abs(o - u.o) < 0.004 && Math.abs(ty - u.ty) < 0.15 && Math.abs(bl - u.bl) < 0.12) continue;
+      u.o = o; u.ty = ty; u.bl = bl;
+      var st = u.el.style;
+      st.opacity = o.toFixed(3);
+      st.transform = Math.abs(ty) > 0.05 ? "translate3d(0," + ty.toFixed(2) + "px,0)" : "none";
+      st.filter = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : "none";
+    }
+  }
+
+  function startLoop() {
+    if (loopOn) return;
+    loopOn = true; lastNow = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(64, now - lastNow); lastNow = now;
+    var target = window.scrollY, d = target - cur;
+    var moving = Math.abs(d) > 0.05;
+    if (moving) cur += d * (1 - Math.exp(-dt / 70)); else cur = target;
+    if (introOn && now > introEnd) introOn = false;
+    if (!moving && !introOn && !dirty) return;
+    dirty = false;
+    renderUnits(now);
+
+    var vh = window.innerHeight;
+    var max = Math.max(1, document.documentElement.scrollHeight - vh);
+    progressEl.style.width = (clamp01(target / max) * 100).toFixed(1) + "%";
+
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i];
+      if (!wheelSeen && u.el.className === "wheel-card" && u.top - cur < vh * 0.7) { wheelSeen = true; wheelIntro(); }
+    }
+    if (!endFired && units.length) {
+      var lastLn = null;
+      for (var j = units.length - 1; j >= 0; j--) { if (units[j].el.className === "ln") { lastLn = units[j]; break; } }
+      if (lastLn) {
+        var ly = lastLn.top - cur;
+        if (ly > 0 && ly + lastLn.h < vh * 0.9) {
+          endFired = true;
           var w = window.innerWidth, h = window.innerHeight;
           burst(0, h, -60, 40, 45, 17); burst(w, h, -120, 40, 45, 17);
           setTimeout(function () { burst(w / 2, h * 0.9, -90, 70, 40, 15); }, 350);
@@ -712,27 +913,20 @@ Happy Birthday once again. I wish you nothing but the best, today and in all the
       }
     }
   }
-  function queueReveal() { if (!rvQueued) { rvQueued = true; requestAnimationFrame(updateReveal); } }
 
-  function startReveal() {
-    progressEl.hidden = false;
-    if (reduce) return;
-    rv = Array.prototype.slice.call(document.querySelectorAll("#letter .postmark, #letter-body > *, #extras > *, .wheel-card, .sound-row"));
-    rv.forEach(function (n) { n.classList.add("rv"); });
-    if (!rvBound) {
-      rvBound = true;
-      window.addEventListener("scroll", queueReveal, { passive: true });
-      window.addEventListener("resize", queueReveal);
-      document.addEventListener("click", function (ev) {
-        if (state !== "letter") return;
-        if (ev.target.closest && ev.target.closest("button, a")) return;
-        burst(ev.clientX, ev.clientY, -90, 150, 12, 6.5);
-      });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueReveal);
-    }
-    updateReveal();
-    requestAnimationFrame(updateReveal);
-  }
+  window.addEventListener("resize", function () {
+    if (state !== "letter" || !splashDone || reduce) return;
+    dirty = true;
+    if (window.innerWidth === lastW) return; // phone toolbars change only the height
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () { splitLines(); collectUnits(); measure(); lastW = window.innerWidth; }, 200);
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (state !== "letter" || !splashDone || reduce) return;
+    if (ev.target.closest && ev.target.closest("button, a")) return;
+    burst(ev.clientX, ev.clientY, -90, 150, 12, 6.5);
+  });
 
   /* ---------- states ---------- */
   function becomeReady() {
