@@ -7,7 +7,7 @@
 <title>Letter for December 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one centered column. Countdown + sealed envelope, then a birthday screen, then the letter on paper. */
 :root {
@@ -22,7 +22,7 @@
   --env-front: #EEEBF8;
   --env-flap: #E2DEF2;
   --font-display: "Young Serif", Georgia, "Times New Roman", serif;
-  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -60,6 +60,8 @@ body {
   font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   padding-block: 84px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -144,11 +146,12 @@ h1 {
 /* letter */
 .paper {
   background: var(--paper); border: 1px solid var(--line); border-radius: 4px;
-  padding: 32px 24px 36px;
+  padding: 36px 26px 40px;
   box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(20, 20, 60, 0.35);
 }
 .paper h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
-.paper p { margin: 0 0 1.1em; max-width: 62ch; }
+.paper p { margin: 0 0 1.25em; max-width: 60ch; font-size: 1.1rem; line-height: 1.8; letter-spacing: 0.003em; text-wrap: pretty; }
+.paper p.postmark { font-size: 0.75rem; line-height: 1.4; }
 .signoff { margin-top: 1.6em !important; }
 .signature { font-family: var(--font-display); font-size: 1.4rem; margin: 0.2em 0 0 !important; }
 .postmark { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px !important; }
@@ -294,7 +297,7 @@ h1 {
   // Do not use the backtick character ( ` ) inside the letter.
   var LETTER_TEXT = `La raakham?? 🤣 🤣
 
-With grace of God, I hope this birthday brings you a little more happiness, a little more peace, and countless reasons to smile. And as you step into another year of your life, with 2027, I hope it becomes a year of growth, prosperity, courage, and everything you've quietly wished for. 🌟
+With the grace of God, I hope this birthday brings you a little more happiness, a little more peace, and countless reasons to smile. And as you step into another year of your life, with 2027, I hope it becomes a year of growth, prosperity, courage, and everything you've quietly wished for. 🌟
 
 It's honestly hard to believe how quickly we've grown up. From sharing our childhood to watching you build a life of your own, there's something special about seeing you find your own way. I hope you give yourself a credit for that. Not everything about growing up is easy, and not every difficult day needs to have an immediate answer.
 
