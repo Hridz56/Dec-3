@@ -260,6 +260,7 @@ html.locked, html.locked body { overflow: hidden; height: 100%; }
 .top-fade { position: fixed; top: 0; left: 0; right: 0; height: calc(15vh + env(safe-area-inset-top, 0px)); z-index: 30; pointer-events: none; opacity: 0; transition: opacity 1200ms ease;
   background: linear-gradient(to bottom, rgba(8, 7, 26, 0.9), rgba(8, 7, 26, 0)); }
 html.letter-on .top-fade { opacity: 1; }
+html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 html.letter-on .bunting { z-index: 31; }
 html.letter-on .balloons { display: none; }
 
@@ -904,6 +905,7 @@ html.letter-on .balloons { display: none; }
     for (i = 0; i < groups.length; i++) if (groups[i].ready) m = i;
     for (i = 0; i < m; i++) if (!groups[i].ready) { groups[i].ready = true; groups[i].past = true; }
     var now = performance.now();
+    if (queueEnd > now + 45000) queueEnd = now + 45000;
     while (revIdx < groups.length && groups[revIdx].ready) {
       var g = groups[revIdx];
       if (g.past || instantMode) {
@@ -973,26 +975,47 @@ html.letter-on .balloons { display: none; }
   }
   function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
 
+  function bodyW() { return document.getElementById("letter-body").clientWidth; }
+
   function prepareLetter() {
     splitLines(); collectGroups();
-    lastW = window.innerWidth;
+    lastW = bodyW();
     revIdx = 0;
     queueEnd = performance.now() + 900;
     document.documentElement.classList.add("letter-on");
     observeLetter(); observeExtras();
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+    // safety net: any line on screen that is still waiting gets woken up
+    setInterval(function () {
+      if (state !== "letter" || !splashDone || revIdx >= groups.length) return;
+      var vh = window.innerHeight;
+      for (var i = revIdx; i < groups.length; i++) {
+        var r = groups[i].el.getBoundingClientRect();
+        if (r.top > vh) break;
+        if (r.bottom > 0 && !groups[i].ready) groups[i].ready = true;
+      }
+      flushQueue();
+    }, 1500);
   }
 
+  // If the width really changes, re-measure the lines but keep everything already shown.
   window.addEventListener("resize", function () {
     if (state !== "letter" || !splashDone || reduce) return;
-    if (window.innerWidth === lastW) return; // phone toolbars change only the height
     clearTimeout(resizeT);
     resizeT = setTimeout(function () {
-      splitLines(); collectGroups(); lastW = window.innerWidth;
-      revIdx = 0; instantMode = true; observeLetter();
-      setTimeout(function () { instantMode = false; }, 400);
-    }, 200);
+      if (Math.abs(bodyW() - lastW) < 2) return; // heights change when phone toolbars move
+      var shown = 0;
+      for (var i = 0; i < revIdx; i++) shown += groups[i].words.length;
+      splitLines(); collectGroups(); lastW = bodyW();
+      var count = 0;
+      for (var k = 0; k < groups.length && count < shown; k++) {
+        groups[k].ready = true; groups[k].past = true; count += groups[k].words.length;
+      }
+      revIdx = 0; queueEnd = performance.now() + 300;
+      flushQueue();
+      observeLetter();
+    }, 250);
   });
 
   document.addEventListener("click", function (ev) {
