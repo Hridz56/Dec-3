@@ -1025,33 +1025,37 @@ html.locked, html.locked body { overflow: hidden; height: 100%; }
   });
 
   /* ---------- soft piano (made in the page, no audio file) ---------- */
-  var MUSIC_LEVEL = 0.75, BEAT = 60 / 66, BAR = BEAT * 4;
+  var MUSIC_LEVEL = 0.75, BEAT = 60 / 88, BAR = BEAT * 4;
   var muteBtn = document.getElementById("muteBtn");
   var CHORDS = [
-    { b: 45, t: [57, 60, 64, 69] }, // Am
-    { b: 41, t: [53, 57, 60, 65] }, // F
     { b: 48, t: [60, 64, 67, 72] }, // C
     { b: 43, t: [55, 59, 62, 67] }, // G
-    { b: 40, t: [52, 55, 59, 64] }  // Em
+    { b: 45, t: [57, 60, 64, 69] }, // Am
+    { b: 41, t: [53, 57, 60, 65] }  // F
   ];
-  var PROG = [0, 1, 2, 3, 0, 1, 2, 3, 1, 3, 0, 4, 1, 2, 3, 0];
-  // melody per bar: [beat, midi note, length in beats]
+  // C  G  Am F | C  G  F  G | Am F  C  G | Am F  G  C
+  var PROG = [0, 1, 2, 3, 0, 1, 3, 1, 2, 3, 0, 1, 2, 3, 1, 0];
+  // soft build: gentle start, fuller in the third phrase, easing at the end
+  var DYN = [0.8, 0.8, 0.85, 0.85, 0.95, 0.95, 1, 1, 1.1, 1.1, 1.15, 1.15, 1, 1, 0.95, 0.9];
+  // melody per bar: [beat, midi note, length in beats, optional 1 = music-box only]
   var MEL = [
-    null, null,
-    [[0, 76, 2], [2, 79, 1], [3, 76, 1]],
-    [[0, 74, 2], [2, 71, 2]],
-    [[0, 76, 1.5], [1.5, 77, 0.5], [2, 76, 2]],
-    [[0, 77, 2], [2, 76, 1], [3, 72, 1]],
-    [[0, 72, 1.5], [1.5, 74, 0.5], [2, 76, 2]],
-    [[0, 74, 3], [3, 71, 1]],
-    [[0, 72, 2], [2, 77, 2]],
-    [[0, 74, 2], [2, 79, 2]],
-    [[0, 76, 2], [2, 72, 2]],
-    [[0, 71, 2], [2, 76, 2]],
-    [[0, 77, 1.5], [1.5, 76, 0.5], [2, 74, 2]],
-    [[0, 72, 2], [2, 76, 2]],
-    [[0, 74, 2], [2, 71, 1], [3, 67, 1]],
-    [[0, 69, 4]]
+    [[0, 76, 1.5], [1.5, 79, 0.5], [2, 84, 2]],
+    [[0, 83, 1.5], [1.5, 81, 0.5], [2, 79, 2]],
+    [[0, 81, 1.5], [1.5, 79, 0.5], [2, 76, 2]],
+    [[0, 77, 2], [2, 79, 1], [3, 81, 1]],
+    [[0, 79, 1.5], [1.5, 76, 0.5], [2, 79, 1], [3, 84, 1]],
+    [[0, 83, 2], [2, 79, 2]],
+    [[0, 81, 1.5], [1.5, 77, 0.5], [2, 81, 2]],
+    [[0, 79, 2], [2, 81, 1], [3, 83, 1]],
+    [[0, 84, 2], [2, 81, 2]],
+    [[0, 84, 1.5], [1.5, 81, 0.5], [2, 77, 2]],
+    [[0, 76, 1], [1, 79, 1], [2, 84, 2]],
+    [[0, 86, 2], [2, 83, 1], [3, 79, 1]],
+    [[0, 81, 1.5], [1.5, 84, 0.5], [2, 81, 2]],
+    [[0, 84, 2], [2, 81, 2]],
+    [[0, 83, 1], [1, 86, 1], [2, 83, 2]],
+    // a quiet nod to "Happy Birthday to you", played on the music box
+    [[0, 67, 0.75, 1], [0.75, 67, 0.25, 1], [1, 69, 1, 1], [2, 67, 1, 1], [3, 72, 0.5, 1], [3.5, 71, 0.5, 1]]
   ];
   var music = { on: false, muted: false, bus: null, out: null, bar: 0, next: 0, timer: null };
 
@@ -1117,19 +1121,41 @@ html.locked, html.locked body { overflow: hidden; height: 100%; }
     }
   }
 
+  // soft music-box / celesta note
+  function bellNote(ac, dest, midi, t, vel) {
+    var f = midiHz(midi), g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11 * vel, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    g.connect(dest);
+    [[1, 1], [2.756, 0.22], [5.4, 0.07]].forEach(function (pr) {
+      var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * pr[0];
+      var a = ac.createGain(); a.gain.value = pr[1];
+      o.connect(a); a.connect(g);
+      o.start(t); o.stop(t + 2);
+    });
+  }
+
   function playBar(ac, dest, t0, bi) {
-    var c = CHORDS[PROG[bi % 16]];
+    bi = bi % 16;
+    var c = CHORDS[PROG[bi]], dyn = DYN[bi];
     var j = function () { return (Math.random() - 0.5) * 0.02; };
-    var v = function (x) { return x * (0.9 + Math.random() * 0.2); };
-    pianoNote(ac, dest, c.b, t0 + j(), v(0.55), 4.2);
-    var order = [0, 1, 2, 3, 2, 1, 2, 3];
+    var v = function (x) { return x * dyn * (0.9 + Math.random() * 0.2); };
+    // bass: root on beat 1, a soft fifth on beat 3 for forward motion
+    pianoNote(ac, dest, c.b, t0 + j(), v(0.55), 3.6);
+    pianoNote(ac, dest, c.b + 7, t0 + 2 * BEAT + j(), v(0.3), 2.6);
+    // rising arpeggio
+    var order = [0, 1, 2, 3, 1, 2, 3, 2];
     for (var p = 0; p < 8; p++) {
       var vel = (p % 2 === 0 ? 0.34 : 0.26) + (p === 0 ? 0.04 : 0);
-      pianoNote(ac, dest, c.t[order[p]], t0 + p * BEAT / 2 + j(), v(vel), 3.0);
+      pianoNote(ac, dest, c.t[order[p]], t0 + p * BEAT / 2 + j(), v(vel), 2.6);
     }
-    var m = MEL[bi % 16];
-    if (m) m.forEach(function (n) {
-      pianoNote(ac, dest, n[1], t0 + n[0] * BEAT + j(), v(0.62), Math.max(2.4, n[2] * BEAT + 1.6));
+    // melody
+    MEL[bi].forEach(function (n) {
+      var tt = t0 + n[0] * BEAT + j();
+      if (n[3]) { bellNote(ac, dest, n[1], tt, dyn * 1.1); return; }
+      pianoNote(ac, dest, n[1], tt, v(0.62), Math.max(2.2, n[2] * BEAT + 1.4));
+      if (n[2] >= 2) bellNote(ac, dest, n[1] + 12, tt + 0.02, dyn * 0.5); // light sparkle on long notes
     });
   }
 
